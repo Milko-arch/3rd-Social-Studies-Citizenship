@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Studies Chapter 5: Citizenship - Study & Exam App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            purple: '#6C5CE7',
+                            yellow: '#FDCB6E',
+                            pink: '#FD79A8',
+                            blue: '#0984E3',
+                            green: '#00B894',
+                            dark: '#2D3436'
+                        }
+                    },
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        nunito: ['Nunito', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%);
+            min-height: 100vh;
+        }
+        
+        .title-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+        
+        .bounce-hover:hover {
+            transform: translateY(-5px) scale(1.02);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .pulse-avatar {
+            animation: pulse-ring 2s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(108, 92, 231, 0.6); }
+            70% { box-shadow: 0 0 0 15px rgba(108, 92, 231, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(108, 92, 231, 0); }
+        }
+
+        .talking-wave {
+            display: inline-block;
+            width: 4px;
+            height: 16px;
+            border-radius: 2px;
+            background-color: #6C5CE7;
+            animation: wave 1s infinite ease-in-out;
+        }
+
+        .talking-wave:nth-child(2) { animation-delay: 0.2s; }
+        .talking-wave:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes wave {
+            0%, 100% { height: 8px; }
+            50% { height: 24px; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6C5CE7;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased p-2 sm:p-4 md:p-6 flex flex-col items-center justify-between min-h-screen">
+
+    <!-- Main Application Box -->
+    <div class="w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden border-4 border-white flex flex-col my-auto">
+        
+        <!-- Header Banner -->
+        <header class="bg-gradient-to-r from-brand-purple via-purple-600 to-indigo-700 p-4 sm:p-6 text-white relative overflow-hidden shadow-md">
+            <div class="absolute -right-10 -bottom-10 opacity-20 pointer-events-none">
+                <i class="fa-solid me-2 fa-graduation-cap text-9xl"></i>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                    <div id="teacherAvatar" class="w-14 h-14 bg-amber-400 rounded-full border-4 border-white flex items-center justify-center text-slate-900 text-2xl shadow-lg bounce-hover cursor-pointer" onclick="speakText('Welcome students! I am your teacher for Social Studies Chapter 5: Citizenship!')" title="Click to hear teacher introduce!">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div>
+                        <span class="bg-amber-300 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full tracking-wider uppercase">Unidad Educativa "Huellitas"</span>
+                        <h1 class="title-font text-2xl sm:text-3xl font-bold tracking-wide mt-0.5">Social Studies: Citizenship</h1>
+                        <p class="text-purple-100 text-xs sm:text-sm font-medium">Chapter 5 Interactive Tutor & Quiz</p>
+                    </div>
+                </div>
+
+                <!-- Voice Assistant Controls -->
+                <div class="flex items-center gap-2 bg-white/20 backdrop-blur-md p-2 rounded-2xl border border-white/30">
+                    <div class="flex items-center gap-2 px-2 text-xs font-bold text-amber-200">
+                        <i class="fa-solid fa-volume-high text-sm"></i>
+                        <span>Teacher Voice:</span>
+                    </div>
+                    <button id="ttsToggleBtn" onclick="toggleAudio()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow transition-all">
+                        <i class="fa-solid fa-volume-xmark" id="ttsIcon"></i>
+                        <span id="ttsStatus">Voice ON</span>
+                    </button>
+                    <!-- Audio Talking Wave Indicator -->
+                    <div id="audioWave" class="hidden flex items-center gap-1 px-2">
+                        <span class="talking-wave"></span>
+                        <span class="talking-wave"></span>
+                        <span class="talking-wave"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex flex-wrap gap-2 mt-6 pt-2 border-t border-white/20 text-xs sm:text-sm">
+                <button id="tab-learn" onclick="switchTab('learn')" class="tab-btn bg-white text-brand-purple font-bold px-4 py-2 rounded-xl shadow flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-book-open"></i> <span>1. Learn (Aprender)</span>
+                </button>
+                <button id="tab-match" onclick="switchTab('match')" class="tab-btn bg-white/20 hover:bg-white/30 text-white font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-people-arrows"></i> <span>2. Heroes Match</span>
+                </button>
+                <button id="tab-vocab" onclick="switchTab('vocab')" class="tab-btn bg-white/20 hover:bg-white/30 text-white font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-spell-check"></i> <span>3. Vocabulary Practice</span>
+                </button>
+                <button id="tab-exam" onclick="switchTab('exam')" class="tab-btn bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold px-4 py-2 rounded-xl flex items-center gap-2 transition-all shadow-md">
+                    <i class="fa-solid fa-file-pen"></i> <span>4. Real Exam (Examen)</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Panel Container -->
+        <main class="p-4 sm:p-6 md:p-8 flex-1 bg-slate-50 relative min-h-[450px]">
+            
+            <!-- SECTION 1: LEARN MODE -->
+            <section id="sec-learn" class="tab-content space-y-6">
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="text-blue-600 text-3xl">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <div>
+                            <h2 class="title-font text-lg font-bold text-slate-800">Interactive Flashcards & Audio Tutor</h2>
+                            <p class="text-xs sm:text-sm text-slate-600">Click the listen buttons to hear the English pronunciation and definition!</p>
+                        </div>
+                    </div>
+                    <button onclick="readAllVocab()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2 rounded-xl shadow flex items-center gap-2 shrink-0">
+                        <i class="fa-solid fa-play"></i> Read All Words Out Loud
+                    </button>
+                </div>
+
+                <!-- Sub-tabs for Learn Mode -->
+                <div class="flex gap-3 border-b border-slate-200 pb-2">
+                    <button id="subtab-vocab-btn" onclick="toggleLearnSubtab('vocab')" class="font-bold text-sm text-brand-purple border-b-2 border-brand-purple pb-1 px-2">
+                        <i class="fa-solid fa-list-check me-1"></i> Vocabulary Words (8)
+                    </button>
+                    <button id="subtab-heroes-btn" onclick="toggleLearnSubtab('heroes')" class="font-bold text-sm text-slate-500 hover:text-slate-800 pb-1 px-2">
+                        <i class="fa-solid fa-users me-1"></i> Historical Heroes (3)
+                    </button>
+                </div>
+
+                <!-- Vocabulary Cards Grid -->
+                <div id="vocabGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    <!-- Dynamic rendering via JS -->
+                </div>
+
+                <!-- Historical Heroes Grid (Hidden by default) -->
+                <div id="heroesGrid" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Dynamic rendering via JS -->
+                </div>
+            </section>
+
+            <!-- SECTION 2: MATCHING GAME -->
+            <section id="sec-match" class="tab-content hidden space-y-6">
+                <div class="text-center max-w-2xl mx-auto">
+                    <span class="bg-purple-100 text-purple-800 font-bold text-xs px-3 py-1 rounded-full uppercase tracking-wider">Interactive Game</span>
+                    <h2 class="title-font text-2xl font-bold text-slate-800 mt-1">Match Historical Leaders to Their Action!</h2>
+                    <p class="text-sm text-slate-600 mt-1">Click a leader on the left, then click their matching accomplishment on the right.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto bg-white p-6 rounded-3xl border border-slate-200 shadow-md">
+                    <!-- Left Column: Leaders -->
+                    <div class="space-y-4">
+                        <h3 class="title-font font-bold text-slate-700 text-center border-b pb-2"><i class="fa-solid fa-user-check text-indigo-500 me-2"></i>Historical Figures</h3>
+                        <div id="matchLeaders" class="space-y-3">
+                            <!-- JS Generated -->
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Actions -->
+                    <div class="space-y-4">
+                        <h3 class="title-font font-bold text-slate-700 text-center border-b pb-2"><i class="fa-solid fa-award text-amber-500 me-2"></i>Historical Contributions</h3>
+                        <div id="matchActions" class="space-y-3">
+                            <!-- JS Generated -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="matchFeedback" class="hidden text-center p-4 bg-emerald-50 border border-emerald-200 rounded-2xl max-w-xl mx-auto">
+                    <p class="title-font text-xl font-bold text-emerald-700 mb-2">🎉 Fantastic Job!</p>
+                    <p class="text-sm text-emerald-800 mb-3">You matched all three historical figures correctly!</p>
+                    <button onclick="resetMatchGame()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow">
+                        <i class="fa-solid fa-rotate-right me-1"></i> Play Matching Game Again
+                    </button>
+                </div>
+            </section>
+
+            <!-- SECTION 3: VOCABULARY PRACTICE -->
+            <section id="sec-vocab" class="tab-content hidden space-y-6">
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h2 class="title-font text-lg font-bold text-amber-900">Vocabulary Fill-in-the-Blank Practice</h2>
+                        <p class="text-xs text-amber-800">Select the correct term from the Word Bank to complete each citizenship sentence.</p>
+                    </div>
+                    <!-- Word Bank Display -->
+                    <div class="flex flex-wrap gap-1.5 max-w-md bg-white p-2 rounded-xl border border-amber-200 shadow-inner">
+                        <span class="text-xs font-bold text-amber-700 w-full mb-1">Word Bank:</span>
+                        <span class="bg-amber-100 text-amber-900 text-xs font-semibold px-2 py-0.5 rounded-md">cause</span>
+                        <span class="bg-amber-100 text-amber-900 text-xs font-semibold px-2 py-0.5 rounded-md">delegate</span>
+                        <span class="bg-amber-100 text-amber-900 text-xs font-semibold px-2 py-0.5 rounded-md">volunteer</span>
+                        <span class="bg-amber-100 text-amber-900 text-xs font-semibold px-2 py-0.5 rounded-md">segregation</span>
+                        <span class="bg-amber-100 text-amber-900 text-xs font-semibold px-2 py-0.5 rounded-md">deed</span>
+                        <span class="bg-amber-100 text-amber-900 text-xs font-semibold px-2 py-0.5 rounded-md">amendments</span>
+                        <span class="bg-amber-100 text-amber-900 text-xs font-semibold px-2 py-0.5 rounded-md">union</span>
+                        <span class="bg-amber-100 text-amber-900 text-xs font-semibold px-2 py-0.5 rounded-md">convention</span>
+                    </div>
+                </div>
+
+                <form id="vocabPracticeForm" onsubmit="checkVocabPractice(event)" class="space-y-4">
+                    <div id="vocabPracticeQuestions" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- JS Dynamic insertion of 8 sentences -->
+                    </div>
+
+                    <div class="text-center pt-4">
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3 rounded-2xl shadow-lg hover:shadow-xl text-base transition-all">
+                            <i class="fa-solid fa-check-double me-2"></i> Check Practice Answers
+                        </button>
+                    </div>
+                </form>
+
+                <div id="vocabPracticeResult" class="hidden p-4 rounded-2xl text-center max-w-lg mx-auto font-bold text-lg"></div>
+            </section>
+
+            <!-- SECTION 4: REAL EXAM SIMULATOR -->
+            <section id="sec-exam" class="tab-content hidden space-y-6">
+                <div class="bg-slate-900 text-white p-6 rounded-3xl shadow-xl relative overflow-hidden border-2 border-amber-400">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative z-10">
+                        <div>
+                            <span class="bg-amber-400 text-slate-900 font-extrabold text-xs px-3 py-1 rounded-full uppercase">Official Quiz Simulation</span>
+                            <h2 class="title-font text-2xl font-bold mt-1">SOCIAL STUDIES: QUIZ CHAPTER 5</h2>
+                            <p class="text-slate-300 text-xs sm:text-sm">Unidad Educativa "Huellitas" - Citizenship Test</p>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white/10 px-4 py-2 rounded-2xl border border-white/20">
+                            <i class="fa-solid fa-clock text-amber-400 text-xl"></i>
+                            <div>
+                                <div class="text-[10px] text-slate-300 uppercase font-bold">Quiz Timer</div>
+                                <div id="quizTimer" class="title-font text-lg font-bold text-white">00:00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Information Card -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm">
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-1">Student Name:</label>
+                        <input type="text" id="studentName" value="Estudiante" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 font-semibold text-slate-800 focus:outline-none focus:border-brand-purple">
+                    </div>
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-1">Grade / Level:</label>
+                        <input type="text" id="studentGrade" value="Primary / Social Studies" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 font-semibold text-slate-800 focus:outline-none focus:border-brand-purple">
+                    </div>
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-1">Date:</label>
+                        <input type="text" id="quizDate" readonly class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 font-semibold text-slate-600">
+                    </div>
+                </div>
+
+                <!-- Exam Questions Container -->
+                <form id="examForm" onsubmit="gradeExam(event)" class="space-y-8">
+                    
+                    <!-- Part 1: Vocabulary Fill In The Blanks -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                            <h3 class="title-font text-lg font-bold text-slate-800">
+                                <span class="bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-lg me-2">Part I</span> Complete each sentence with a term from the list.
+                            </h3>
+                            <button type="button" onclick="readExamPart1Instructions()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl flex items-center gap-1">
+                                <i class="fa-solid fa-volume-high text-brand-purple"></i> Read Instructions
+                            </button>
+                        </div>
+
+                        <!-- Word Bank Box -->
+                        <div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl flex flex-wrap items-center justify-center gap-2 text-xs font-bold text-amber-900">
+                            <span class="text-amber-700 uppercase tracking-wide mr-2">Word List:</span>
+                            <span class="bg-white border border-amber-300 px-3 py-1 rounded-lg">cause</span>
+                            <span class="bg-white border border-amber-300 px-3 py-1 rounded-lg">segregation</span>
+                            <span class="bg-white border border-amber-300 px-3 py-1 rounded-lg">amendments</span>
+                            <span class="bg-white border border-amber-300 px-3 py-1 rounded-lg">union</span>
+                            <span class="bg-white border border-amber-300 px-3 py-1 rounded-lg">delegate</span>
+                            <span class="bg-white border border-amber-300 px-3 py-1 rounded-lg">volunteer</span>
+                            <span class="bg-white border border-amber-300 px-3 py-1 rounded-lg">deed</span>
+                            <span class="bg-white border border-amber-300 px-3 py-1 rounded-lg">convention</span>
+                        </div>
+
+                        <div id="examPart1Questions" class="space-y-4 pt-2">
+                            <!-- Dynamic rendering via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Part 2: Historical Figures Matching -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                            <h3 class="title-font text-lg font-bold text-slate-800">
+                                <span class="bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-lg me-2">Part II</span> Match each Historical Leader with their Cause or Action.
+                            </h3>
+                            <button type="button" onclick="readExamPart2Instructions()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl flex items-center gap-1">
+                                <i class="fa-solid fa-volume-high text-brand-purple"></i> Read Instructions
+                            </button>
+                        </div>
+
+                        <div id="examPart2Questions" class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+                            <!-- Dynamic rendering via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Submit Exam Button -->
+                    <div class="text-center pt-2">
+                        <button type="submit" class="bg-emerald-500 hover:bg-emerald-600 text-white title-font font-bold text-xl px-10 py-4 rounded-3xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all">
+                            <i class="fa-solid fa-paper-plane me-2"></i> Submit & Grade My Quiz!
+                        </button>
+                    </div>
+                </form>
+
+                <!-- EXAM RESULTS & CERTIFICATE PANEL -->
+                <div id="examResultsModal" class="hidden bg-white p-8 rounded-3xl border-4 border-amber-400 shadow-2xl space-y-6 max-w-3xl mx-auto text-center">
+                    <div class="inline-block bg-amber-100 text-amber-800 text-4xl p-4 rounded-full mb-2">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h2 class="title-font text-3xl font-extrabold text-slate-800">Quiz Results & Grade</h2>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl mx-auto">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                            <div class="text-xs text-slate-500 font-bold uppercase">Final Score</div>
+                            <div id="resScore" class="title-font text-3xl font-extrabold text-brand-purple">0/11</div>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                            <div class="text-xs text-slate-500 font-bold uppercase">Percentage</div>
+                            <div id="resPercent" class="title-font text-3xl font-extrabold text-emerald-600">0%</div>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                            <div class="text-xs text-slate-500 font-bold uppercase">Grade</div>
+                            <div id="resGrade" class="title-font text-3xl font-extrabold text-amber-500">A+</div>
+                        </div>
+                    </div>
+
+                    <p id="resFeedbackText" class="text-slate-700 font-semibold text-lg max-w-xl mx-auto"></p>
+
+                    <!-- Breakdown of Answers -->
+                    <div class="text-left bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2 text-xs sm:text-sm max-h-60 overflow-y-auto">
+                        <h4 class="font-bold text-slate-800 mb-2 border-b pb-1">Detailed Answer Review:</h4>
+                        <div id="resBreakdown" class="space-y-1"></div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3 pt-4">
+                        <button onclick="retakeExam()" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-6 py-2.5 rounded-2xl text-sm shadow">
+                            <i class="fa-solid fa-rotate-left me-1"></i> Retake Quiz
+                        </button>
+                        <button onclick="window.print()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-6 py-2.5 rounded-2xl text-sm shadow">
+                            <i class="fa-solid fa-print me-1"></i> Print / Save Certificate
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-slate-100 border-t border-slate-200 p-4 text-center text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div>
+                <i class="fa-solid fa-school text-brand-purple me-1"></i> Unidad Educativa "Huellitas" &bull; Social Studies Grade 5
+            </div>
+            <div class="flex items-center gap-2">
+                <span>Interactive Learning Tool &bull; Powered by AI Voice</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           DATA DEFINITIONS (Vocabulary & Historical Figures)
+           ========================================================================== */
+        const VOCAB_ITEMS = [
+            {
+                id: 1,
+                word: 'cause',
+                definition: 'A belief, goal, or organization that people support and work for.',
+                spanishDef: 'Una causa, meta u organización por la que la gente lucha.',
+                example: 'Helping clean the city park is a great cause.',
+                sentenceTemplate: 'Helping others is a worthy _____ that brings people together.',
+                icon: 'fa-hands-holding-child',
+                color: 'bg-purple-500'
+            },
+            {
+                id: 2,
+                word: 'delegate',
+                definition: 'A person chosen or elected to represent others at a meeting.',
+                spanishDef: 'Una persona elegida para representar a otros.',
+                example: 'Our class delegate voted for the new playground rules.',
+                sentenceTemplate: 'Each state sent a _____ to speak and vote at the national meeting.',
+                icon: 'fa-user-tie',
+                color: 'bg-blue-500'
+            },
+            {
+                id: 3,
+                word: 'volunteer',
+                definition: 'A person who offers to do something without receiving pay.',
+                spanishDef: 'Una persona que hace un trabajo voluntario sin pago.',
+                example: 'Maria works as a volunteer at the local animal shelter.',
+                sentenceTemplate: 'A good citizen can _____ to plant trees in the local park.',
+                icon: 'fa-hand-holding-heart',
+                color: 'bg-emerald-500'
+            },
+            {
+                id: 4,
+                word: 'segregation',
+                definition: 'The policy or practice of keeping people of different races apart.',
+                spanishDef: 'La separación injusta de personas por su raza.',
+                example: 'Laws were passed long ago to end unfair segregation.',
+                sentenceTemplate: 'Dr. King worked hard to end unfair racial _____ in public places.',
+                icon: 'fa-ban',
+                color: 'bg-rose-500'
+            },
+            {
+                id: 5,
+                word: 'deed',
+                definition: 'An action that is performed intentionally or consciously.',
+                spanishDef: 'Una acción o buena obra realizada a propósito.',
+                example: 'Helping an elderly neighbor carry groceries is a kind deed.',
+                sentenceTemplate: 'Doing a good _____ every day makes your neighborhood better.',
+                icon: 'fa-award',
+                color: 'bg-amber-500'
+            },
+            {
+                id: 6,
+                word: 'amendments',
+                definition: 'Official changes or additions made to a law or constitution.',
+                spanishDef: 'Cambios u observaciones oficiales hechos a una ley.',
+                example: 'The Constitution has twenty-seven amendments.',
+                sentenceTemplate: 'The Bill of Rights contains ten important _____ to the Constitution.',
+                icon: 'fa-file-signature',
+                color: 'bg-indigo-500'
+            },
+            {
+                id: 7,
+                word: 'union',
+                definition: 'An organization of workers formed to protect their rights.',
+                spanishDef: 'Una organización o sindicato de trabajadores.',
+                example: 'The union fought for fair wages and safer working conditions.',
+                sentenceTemplate: 'Workers joined together to form a labor _____ for safer jobs.',
+                icon: 'fa-people-group',
+                color: 'bg-teal-500'
+            },
+            {
+                id: 8,
+                word: 'convention',
+                definition: 'A large formal assembly or meeting of members or delegates.',
+                spanishDef: 'Una gran reunión o asamblea oficial.',
+                example: 'Delegates attended the convention to write the state constitution.',
+                sentenceTemplate: 'Leaders gathered at the national _____ to discuss new laws.',
+                icon: 'fa-landmark',
+                color: 'bg-sky-500'
+            }
+        ];
+
+        const HISTORICAL_HEROES = [
+            {
+                id: 'susan-b-anthony',
+                name: 'Susan B. Anthony',
+                action: "Women's right to vote.",
+                spanishAction: 'Derecho al voto para las mujeres',
+                bio: 'A courageous leader who spent her life fighting for women’s suffrage and equal civil rights.',
+                icon: 'fa-venus-mars',
+                imageSvg: `<div class="w-16 h-16 rounded-full bg-amber-100 border-2 border-amber-400 flex items-center justify-center text-amber-600 text-3xl shadow-inner"><i class="fa-solid fa-person-dress"></i></div>`
+            },
+            {
+                id: 'mlk',
+                name: 'Dr. Martin Luther King Jr.',
+                action: 'Equal rights for all people.',
+                spanishAction: 'Igualdad de derechos para todas las personas',
+                bio: 'A visionary civil rights leader who advocated nonviolent protest for equality and justice.',
+                icon: 'fa-bullhorn',
+                imageSvg: `<div class="w-16 h-16 rounded-full bg-indigo-100 border-2 border-indigo-400 flex items-center justify-center text-indigo-600 text-3xl shadow-inner"><i class="fa-solid fa-bullhorn"></i></div>`
+            },
+            {
+                id: 'thurgood-marshall',
+                name: 'Thurgood Marshall',
+                action: 'Ending school segregation.',
+                spanishAction: 'Fin de la segregación escolar',
+                bio: 'A civil rights lawyer who won the Brown v. Board of Education landmark trial and became a Supreme Court Justice.',
+                icon: 'fa-scale-balanced',
+                imageSvg: `<div class="w-16 h-16 rounded-full bg-purple-100 border-2 border-purple-400 flex items-center justify-center text-purple-600 text-3xl shadow-inner"><i class="fa-solid fa-scale-balanced"></i></div>`
+            }
+        ];
+
+        /* ==========================================================================
+           AUDIO ENGINE (Gemini API TTS with Web Speech API Fallback)
+           ========================================================================== */
+        
+        let ttsEnabled = true;
+        let isSpeaking = false;
+        let timerInterval = null;
+        let secondsElapsed = 0;
+        let currentAudio = null; // Referencia al objeto Audio HTML5 activo
+
+        function toggleAudio() {
+            ttsEnabled = !ttsEnabled;
+            const statusEl = document.getElementById('ttsStatus');
+            const iconEl = document.getElementById('ttsIcon');
+            const btnEl = document.getElementById('ttsToggleBtn');
+
+            if (ttsEnabled) {
+                statusEl.textContent = 'Voice ON';
+                iconEl.className = 'fa-solid fa-volume-high';
+                btnEl.className = 'bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow transition-all';
+                speakText("Voice narrator enabled.");
+            } else {
+                statusEl.textContent = 'Voice OFF';
+                iconEl.className = 'fa-solid fa-volume-xmark';
+                btnEl.className = 'bg-slate-500 hover:bg-slate-600 text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow transition-all';
+                stopSpeaking();
+            }
+        }
+
+        function showAudioWave(show) {
+            const waveEl = document.getElementById('audioWave');
+            const avatarEl = document.getElementById('teacherAvatar');
+            if (show) {
+                waveEl.classList.remove('hidden');
+                avatarEl.classList.add('pulse-avatar');
+            } else {
+                waveEl.classList.add('hidden');
+                avatarEl.classList.remove('pulse-avatar');
+            }
+        }
+
+        function stopSpeaking() {
+            // Detener el reproductor de Audio HTML5 si está sonando
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+                currentAudio = null;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            showAudioWave(false);
+            isSpeaking = false;
+        }
+
+        async function speakText(text, voiceChoice = 'Zephyr') {
+            if (!ttsEnabled) return;
+            stopSpeaking();
+
+            showAudioWave(true);
+            isSpeaking = true;
+
+            const apiKey = ""; // Canvas runtime injection
+
+            // If no API key is provided, trigger local browser TTS instantly with zero network delay
+            if (!apiKey) {
+                fallbackSpeechSynthesis(text);
+                return;
+            }
+
+            // Primary method: Gemini API TTS
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{
+                        parts: [{ text: `Say clearly in friendly natural English: ${text}` }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: { voiceName: voiceChoice }
+                            }
+                        }
+                    }
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error("Gemini TTS HTTP error");
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType) {
+                    const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 24000;
+                    
+                    const pcm16Data = base64ToInt16Array(audioData);
+                    const wavBlob = pcm16ToWavBlob(pcm16Data, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    
+                    const audio = new Audio(audioUrl);
+                    currentAudio = audio;
+                    audio.onended = () => {
+                        currentAudio = null;
+                        showAudioWave(false);
+                        isSpeaking = false;
+                    };
+                    audio.onerror = () => {
+                        currentAudio = null;
+                        fallbackSpeechSynthesis(text);
+                    };
+                    await audio.play();
+                    return;
+                } else {
+                    fallbackSpeechSynthesis(text);
+                }
+            } catch (err) {
+                console.debug("Gemini TTS API unavailable, using Web Speech API fallback:", err);
+                fallbackSpeechSynthesis(text);
+            }
+        }
+
+        function fallbackSpeechSynthesis(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.95; // Slightly slower for language learners
+                utterance.pitch = 1.0;
+
+                utterance.onend = () => {
+                    showAudioWave(false);
+                    isSpeaking = false;
+                };
+                utterance.onerror = () => {
+                    showAudioWave(false);
+                    isSpeaking = false;
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                showAudioWave(false);
+                isSpeaking = false;
+            }
+        }
+
+        // Helper Audio Handlers for Clean Inline Event Binding
+        function speakVocabWord(id) {
+            const item = VOCAB_ITEMS.find(v => v.id === id);
+            if (item) speakText(`${item.word}. Definition: ${item.definition}`);
+        }
+
+        function speakVocabExample(id) {
+            const item = VOCAB_ITEMS.find(v => v.id === id);
+            if (item) speakText(`Example of ${item.word}: ${item.example}`);
+        }
+
+        function speakHeroStory(id) {
+            const hero = HISTORICAL_HEROES.find(h => h.id === id);
+            if (hero) speakText(`${hero.name} fought for ${hero.action}`);
+        }
+
+        function speakVocabSentence(id) {
+            const item = VOCAB_ITEMS.find(v => v.id === id);
+            if (item) speakText(item.sentenceTemplate.replace('_____', 'blank'));
+        }
+
+        function speakExamQuestion(idx) {
+            const item = VOCAB_ITEMS[idx];
+            if (item) speakText(`Question ${idx + 1}: ${item.sentenceTemplate.replace('_____', 'blank')}`);
+        }
+
+        // Helper PCM 16 Array to WAV Blob converter
+        function base64ToInt16Array(base64) {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return new Int16Array(bytes.buffer);
+        }
+
+        function pcm16ToWavBlob(pcm16Data, sampleRate) {
+            const numChannels = 1;
+            const bytesPerSample = 2;
+            const blockAlign = numChannels * bytesPerSample;
+            const byteRate = sampleRate * blockAlign;
+            const dataSize = pcm16Data.length * bytesPerSample;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            /* RIFF identifier */
+            writeString(view, 0, 'RIFF');
+            /* RIFF chunk length */
+            view.setUint32(4, 36 + dataSize, true);
+            /* RIFF type */
+            writeString(view, 8, 'WAVE');
+            /* format chunk identifier */
+            writeString(view, 12, 'fmt ');
+            /* format chunk length */
+            view.setUint32(16, 16, true);
+            /* sample format (raw PCM) */
+            view.setUint16(20, 1, true);
+            /* channel count */
+            view.setUint16(22, numChannels, true);
+            /* sample rate */
+            view.setUint32(24, sampleRate, true);
+            /* byte rate */
+            view.setUint32(28, byteRate, true);
+            /* block align */
+            view.setUint16(32, blockAlign, true);
+            /* bits per sample */
+            view.setUint16(34, 16, true);
+            /* data chunk identifier */
+            writeString(view, 36, 'data');
+            /* data chunk length */
+            view.setUint32(40, dataSize, true);
+
+            let offset = 44;
+            for (let i = 0; i < pcm16Data.length; i++) {
+                view.setInt16(offset, pcm16Data[i], true);
+                offset += 2;
+            }
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+
+        /* ==========================================================================
+           TAB NAVIGATION
+           ========================================================================== */
+        
+        function switchTab(tabId) {
+            stopSpeaking();
+            
+            // Update tabs UI
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn bg-white/20 hover:bg-white/30 text-white font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-all';
+            });
+            
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                if (tabId === 'exam') {
+                    activeBtn.className = 'tab-btn bg-amber-400 text-slate-900 font-extrabold px-4 py-2 rounded-xl flex items-center gap-2 transition-all shadow-md';
+                } else {
+                    activeBtn.className = 'tab-btn bg-white text-brand-purple font-bold px-4 py-2 rounded-xl shadow flex items-center gap-2 transition-all';
+                }
+            }
+
+            // Hide all section contents
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            
+            // Show target section
+            const targetSec = document.getElementById(`sec-${tabId}`);
+            if (targetSec) targetSec.classList.remove('hidden');
+
+            // Tab-specific actions
+            if (tabId === 'learn') {
+                speakText("Let's review the key vocabulary terms and civics leaders!");
+            } else if (tabId === 'match') {
+                speakText("Matching game! Match each historical leader with their cause.");
+            } else if (tabId === 'vocab') {
+                speakText("Practice fill in the blanks with vocabulary words!");
+            } else if (tabId === 'exam') {
+                speakText("Ready for your official Chapter 5 Citizenship exam? Good luck!");
+                startQuizTimer();
+            }
+        }
+
+        function toggleLearnSubtab(type) {
+            const vocabBtn = document.getElementById('subtab-vocab-btn');
+            const heroesBtn = document.getElementById('subtab-heroes-btn');
+            const vocabGrid = document.getElementById('vocabGrid');
+            const heroesGrid = document.getElementById('heroesGrid');
+
+            if (type === 'vocab') {
+                vocabBtn.className = 'font-bold text-sm text-brand-purple border-b-2 border-brand-purple pb-1 px-2';
+                heroesBtn.className = 'font-bold text-sm text-slate-500 hover:text-slate-800 pb-1 px-2';
+                vocabGrid.classList.remove('hidden');
+                heroesGrid.classList.add('hidden');
+            } else {
+                heroesBtn.className = 'font-bold text-sm text-brand-purple border-b-2 border-brand-purple pb-1 px-2';
+                vocabBtn.className = 'font-bold text-sm text-slate-500 hover:text-slate-800 pb-1 px-2';
+                heroesGrid.classList.remove('hidden');
+                vocabGrid.classList.add('hidden');
+            }
+        }
+
+        /* ==========================================================================
+           RENDER LEARN FLASHCARDS & HISTORICAL HEROES
+           ========================================================================== */
+
+        function renderLearnSection() {
+            const vocabGrid = document.getElementById('vocabGrid');
+            vocabGrid.innerHTML = VOCAB_ITEMS.map(item => `
+                <div onclick="speakVocabWord(${item.id})" class="bg-white rounded-2xl border-2 border-slate-200 hover:border-brand-purple shadow-sm p-4 hover:shadow-lg transition-all flex flex-col justify-between bounce-hover cursor-pointer group">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="${item.color} text-white w-8 h-8 rounded-xl flex items-center justify-center text-sm shadow">
+                                <i class="fa-solid ${item.icon}"></i>
+                            </span>
+                            <button onclick="event.stopPropagation(); speakVocabWord(${item.id})" class="text-slate-400 group-hover:text-brand-purple hover:text-brand-purple p-1 transition-colors" title="Listen pronunciation">
+                                <i class="fa-solid fa-volume-high text-lg"></i>
+                            </button>
+                        </div>
+                        <h3 class="title-font text-lg font-bold text-slate-800 capitalize">${item.word}</h3>
+                        <p class="text-xs text-slate-600 font-medium mt-1">${item.definition}</p>
+                        <p class="text-[11px] text-slate-400 italic mt-2 border-t pt-2 border-slate-100">" ${item.spanishDef} "</p>
+                    </div>
+                    <button onclick="event.stopPropagation(); speakVocabExample(${item.id})" class="mt-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold py-1.5 px-3 rounded-xl w-full text-left flex items-center justify-between">
+                        <span><i class="fa-solid fa-quote-left text-brand-purple me-1"></i> Example</span>
+                        <i class="fa-solid fa-play text-[10px]"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            const heroesGrid = document.getElementById('heroesGrid');
+            heroesGrid.innerHTML = HISTORICAL_HEROES.map(hero => `
+                <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-md flex flex-col items-center text-center bounce-hover">
+                    <div class="mb-3">${hero.imageSvg}</div>
+                    <span class="bg-amber-100 text-amber-800 font-bold text-[10px] uppercase px-2.5 py-0.5 rounded-full mb-1">Civil Rights Leader</span>
+                    <h3 class="title-font text-xl font-bold text-slate-800">${hero.name}</h3>
+                    
+                    <div class="my-3 bg-slate-50 p-3 rounded-2xl border border-slate-100 w-full">
+                        <div class="text-[11px] uppercase font-bold text-slate-400">Main Contribution</div>
+                        <div class="title-font font-bold text-indigo-700 text-sm mt-0.5">${hero.action}</div>
+                        <div class="text-[11px] text-slate-500 italic mt-0.5">(${hero.spanishAction})</div>
+                    </div>
+
+                    <p class="text-xs text-slate-600 mb-4">${hero.bio}</p>
+
+                    <button onclick="speakHeroStory('${hero.id}')" class="bg-brand-purple hover:bg-purple-700 text-white font-bold text-xs py-2 px-4 rounded-xl shadow flex items-center gap-2">
+                        <i class="fa-solid fa-volume-high"></i> Listen Hero Story
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function readAllVocab() {
+            let textToRead = "Here are your 8 vocabulary terms: ";
+            VOCAB_ITEMS.forEach(v => {
+                textToRead += `${v.word}. ${v.definition}. `;
+            });
+            speakText(textToRead);
+        }
+
+        /* ==========================================================================
+           HERO MATCHING GAME MECHANICS
+           ========================================================================== */
+
+        let selectedLeader = null;
+        let selectedAction = null;
+        let matchedPairs = 0;
+
+        function renderMatchGame() {
+            matchedPairs = 0;
+            selectedLeader = null;
+            selectedAction = null;
+            document.getElementById('matchFeedback').classList.add('hidden');
+
+            const leadersDiv = document.getElementById('matchLeaders');
+            const actionsDiv = document.getElementById('matchActions');
+
+            // Render Leaders
+            leadersDiv.innerHTML = HISTORICAL_HEROES.map(hero => `
+                <button id="leader-btn-${hero.id}" onclick="selectLeader('${hero.id}')" class="match-leader-btn w-full bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 rounded-2xl p-3 flex items-center gap-3 transition-all text-left">
+                    <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-base shrink-0">
+                        <i class="fa-solid ${hero.icon}"></i>
+                    </div>
+                    <div>
+                        <div class="title-font font-bold text-slate-800">${hero.name}</div>
+                        <div class="text-[11px] text-slate-500">Tap to select leader</div>
+                    </div>
+                </button>
+            `).join('');
+
+            // Shuffle Actions for game challenge
+            const shuffledActions = [...HISTORICAL_HEROES].sort(() => Math.random() - 0.5);
+
+            actionsDiv.innerHTML = shuffledActions.map(item => `
+                <button id="action-btn-${item.id}" onclick="selectAction('${item.id}')" class="match-action-btn w-full bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 rounded-2xl p-3 flex items-center gap-3 transition-all text-left">
+                    <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-sm shrink-0">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <div class="title-font font-bold text-slate-700 text-sm">${item.action}</div>
+                </button>
+            `).join('');
+        }
+
+        function selectLeader(heroId) {
+            document.querySelectorAll('.match-leader-btn').forEach(btn => btn.classList.remove('border-brand-purple', 'bg-purple-50', 'ring-2', 'ring-purple-300'));
+            const btn = document.getElementById(`leader-btn-${heroId}`);
+            if (btn && !btn.disabled) {
+                btn.classList.add('border-brand-purple', 'bg-purple-50', 'ring-2', 'ring-purple-300');
+                selectedLeader = heroId;
+                const heroObj = HISTORICAL_HEROES.find(h => h.id === heroId);
+                speakText(`Selected ${heroObj.name}. Now pick their action.`);
+                checkMatch();
+            }
+        }
+
+        function selectAction(actionHeroId) {
+            document.querySelectorAll('.match-action-btn').forEach(btn => btn.classList.remove('border-amber-500', 'bg-amber-50', 'ring-2', 'ring-amber-300'));
+            const btn = document.getElementById(`action-btn-${actionHeroId}`);
+            if (btn && !btn.disabled) {
+                btn.classList.add('border-amber-500', 'bg-amber-50', 'ring-2', 'ring-amber-300');
+                selectedAction = actionHeroId;
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            if (selectedLeader && selectedAction) {
+                if (selectedLeader === selectedAction) {
+                    // Correct Match!
+                    const hero = HISTORICAL_HEROES.find(h => h.id === selectedLeader);
+                    
+                    const leaderBtn = document.getElementById(`leader-btn-${selectedLeader}`);
+                    const actionBtn = document.getElementById(`action-btn-${selectedAction}`);
+
+                    leaderBtn.className = 'w-full bg-emerald-100 border-2 border-emerald-500 rounded-2xl p-3 flex items-center gap-3 text-emerald-900 font-bold';
+                    actionBtn.className = 'w-full bg-emerald-100 border-2 border-emerald-500 rounded-2xl p-3 flex items-center gap-3 text-emerald-900 font-bold';
+
+                    leaderBtn.disabled = true;
+                    actionBtn.disabled = true;
+
+                    matchedPairs++;
+                    speakText(`Correct! ${hero.name} is famous for ${hero.action}`);
+
+                    selectedLeader = null;
+                    selectedAction = null;
+
+                    if (matchedPairs === 3) {
+                        setTimeout(() => {
+                            document.getElementById('matchFeedback').classList.remove('hidden');
+                            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                            speakText("Congratulations! You matched all historical leaders correctly!");
+                        }, 800);
+                    }
+                } else {
+                    // Incorrect Match
+                    speakText("Not quite! Try another combination.");
+                    setTimeout(() => {
+                        document.querySelectorAll('.match-leader-btn').forEach(btn => {
+                            if (!btn.disabled) btn.classList.remove('border-brand-purple', 'bg-purple-50', 'ring-2', 'ring-purple-300');
+                        });
+                        document.querySelectorAll('.match-action-btn').forEach(btn => {
+                            if (!btn.disabled) btn.classList.remove('border-amber-500', 'bg-amber-50', 'ring-2', 'ring-amber-300');
+                        });
+                        selectedLeader = null;
+                        selectedAction = null;
+                    }, 1000);
+                }
+            }
+        }
+
+        function resetMatchGame() {
+            renderMatchGame();
+        }
+
+        /* ==========================================================================
+           VOCABULARY FILL-IN-THE-BLANK PRACTICE
+           ========================================================================== */
+
+        function renderVocabPractice() {
+            const container = document.getElementById('vocabPracticeQuestions');
+            container.innerHTML = VOCAB_ITEMS.map((item, idx) => `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                        <span>Sentence #${idx + 1}</span>
+                        <button type="button" onclick="speakVocabSentence(${item.id})" class="text-brand-purple hover:underline">
+                            <i class="fa-solid fa-volume-high"></i> Listen
+                        </button>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-800">
+                        ${item.sentenceTemplate.replace('_____', `<select id="practice-input-${item.id}" class="mx-1 bg-amber-50 border-2 border-amber-300 rounded-lg px-2 py-1 font-bold text-indigo-700 focus:outline-none focus:border-indigo-600 text-sm">
+                            <option value="">-- select word --</option>
+                            ${VOCAB_ITEMS.map(v => `<option value="${v.word}">${v.word}</option>`).join('')}
+                        </select>`)}
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        function checkVocabPractice(e) {
+            e.preventDefault();
+            let score = 0;
+            VOCAB_ITEMS.forEach(item => {
+                const selectEl = document.getElementById(`practice-input-${item.id}`);
+                if (selectEl.value.toLowerCase() === item.word.toLowerCase()) {
+                    score++;
+                    selectEl.className = 'mx-1 bg-emerald-100 border-2 border-emerald-500 rounded-lg px-2 py-1 font-bold text-emerald-800 text-sm';
+                } else {
+                    selectEl.className = 'mx-1 bg-rose-100 border-2 border-rose-500 rounded-lg px-2 py-1 font-bold text-rose-800 text-sm';
+                }
+            });
+
+            const resultEl = document.getElementById('vocabPracticeResult');
+            resultEl.classList.remove('hidden');
+            if (score === VOCAB_ITEMS.length) {
+                resultEl.className = 'p-4 rounded-2xl text-center max-w-lg mx-auto font-bold text-lg bg-emerald-100 text-emerald-900 border-2 border-emerald-400';
+                resultEl.innerHTML = `<i class="fa-solid fa-star text-amber-500 me-2"></i> Perfect Score! ${score} / ${VOCAB_ITEMS.length} Correct! 🎉`;
+                confetti({ particleCount: 80, spread: 60 });
+                speakText("Perfect score on practice! You are ready for the real exam!");
+            } else {
+                resultEl.className = 'p-4 rounded-2xl text-center max-w-lg mx-auto font-bold text-lg bg-amber-100 text-amber-900 border-2 border-amber-400';
+                resultEl.innerHTML = `Score: ${score} / ${VOCAB_ITEMS.length}. Review the red marked questions and try again!`;
+                speakText(`You scored ${score} out of ${VOCAB_ITEMS.length}. Keep practicing!`);
+            }
+        }
+
+        /* ==========================================================================
+           OFFICIAL EXAM SIMULATOR
+           ========================================================================== */
+
+        function renderExamQuestions() {
+            // Set date
+            document.getElementById('quizDate').value = new Date().toLocaleDateString('en-US', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+
+            // Part 1 Questions
+            const part1Container = document.getElementById('examPart1Questions');
+            part1Container.innerHTML = VOCAB_ITEMS.map((item, idx) => `
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-xs text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">${idx + 1}. Question ${idx + 1}</span>
+                        <button type="button" onclick="speakExamQuestion(${idx})" class="text-xs text-slate-500 hover:text-brand-purple flex items-center gap-1 font-semibold">
+                            <i class="fa-solid fa-volume-high text-brand-purple"></i> Listen Question
+                        </button>
+                    </div>
+                    <div class="text-sm font-semibold text-slate-800 leading-relaxed">
+                        ${item.sentenceTemplate.replace('_____', `<input type="text" id="exam-q-${item.id}" placeholder="type word..." class="mx-1 border-b-2 border-indigo-400 bg-white px-2 py-0.5 font-bold text-indigo-900 rounded-md shadow-inner text-sm focus:outline-none focus:border-brand-purple w-36 text-center">`)}
+                    </div>
+                </div>
+            `).join('');
+
+            // Part 2 Questions (Matching)
+            const part2Container = document.getElementById('examPart2Questions');
+            part2Container.innerHTML = HISTORICAL_HEROES.map((hero, idx) => `
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col justify-between text-center space-y-3">
+                    <div class="flex justify-center">${hero.imageSvg}</div>
+                    <div>
+                        <h4 class="title-font font-bold text-slate-800 text-lg">${hero.name}</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">Which contribution belongs to ${hero.name}?</p>
+                    </div>
+                    <select id="exam-hero-${hero.id}" class="w-full bg-white border-2 border-amber-300 rounded-xl px-3 py-2 font-bold text-xs text-slate-800 focus:outline-none focus:border-amber-500">
+                        <option value="">-- Choose Accomplishment --</option>
+                        <option value="Women's right to vote.">Women's right to vote.</option>
+                        <option value="Equal rights for all people.">Equal rights for all people.</option>
+                        <option value="Ending school segregation.">Ending school segregation.</option>
+                    </select>
+                </div>
+            `).join('');
+        }
+
+        function readExamPart1Instructions() {
+            speakText("Part 1: Complete each sentence with a term from the word list.");
+        }
+
+        function readExamPart2Instructions() {
+            speakText("Part 2: Match each historical leader with their cause or action.");
+        }
+
+        function startQuizTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            secondsElapsed = 0;
+            const timerDisplay = document.getElementById('quizTimer');
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+                const secs = String(secondsElapsed % 60).padStart(2, '0');
+                timerDisplay.textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function gradeExam(e) {
+            e.preventDefault();
+            if (timerInterval) clearInterval(timerInterval);
+
+            let score = 0;
+            const totalQuestions = VOCAB_ITEMS.length + HISTORICAL_HEROES.length; // 8 + 3 = 11
+            const breakdownHtml = [];
+
+            // Grade Part 1
+            VOCAB_ITEMS.forEach((item, idx) => {
+                const inputEl = document.getElementById(`exam-q-${item.id}`);
+                const userAns = (inputEl.value || '').trim().toLowerCase();
+                const correctAns = item.word.toLowerCase();
+
+                if (userAns === correctAns) {
+                    score++;
+                    breakdownHtml.push(`<div class="text-emerald-700"><i class="fa-solid fa-circle-check me-1"></i> <strong>Q${idx + 1} (${item.word}):</strong> Correct!</div>`);
+                } else {
+                    breakdownHtml.push(`<div class="text-rose-700"><i class="fa-solid fa-circle-xmark me-1"></i> <strong>Q${idx + 1}:</strong> You wrote "${userAns || 'empty'}", correct answer was "<strong>${item.word}</strong>"</div>`);
+                }
+            });
+
+            // Grade Part 2
+            HISTORICAL_HEROES.forEach(hero => {
+                const selectEl = document.getElementById(`exam-hero-${hero.id}`);
+                const userAns = selectEl.value;
+                const correctAns = hero.action;
+
+                if (userAns === correctAns) {
+                    score++;
+                    breakdownHtml.push(`<div class="text-emerald-700"><i class="fa-solid fa-circle-check me-1"></i> <strong>${hero.name}:</strong> Correct! (${hero.action})</div>`);
+                } else {
+                    breakdownHtml.push(`<div class="text-rose-700"><i class="fa-solid fa-circle-xmark me-1"></i> <strong>${hero.name}:</strong> Correct answer was "<strong>${hero.action}</strong>"</div>`);
+                }
+            });
+
+            // Calculate Grade & Percentage
+            const percentage = Math.round((score / totalQuestions) * 100);
+            let letterGrade = 'A+';
+            let feedback = '';
+
+            if (percentage >= 90) {
+                letterGrade = 'A+';
+                feedback = "Outstanding performance! You mastered Chapter 5 Citizenship!";
+            } else if (percentage >= 75) {
+                letterGrade = 'B';
+                feedback = "Great job! You have a solid understanding of civics.";
+            } else if (percentage >= 60) {
+                letterGrade = 'C';
+                feedback = "Good effort! Review the flashcards once more to reach 100%.";
+            } else {
+                letterGrade = 'Needs Practice';
+                feedback = "Keep studying! Review the vocabulary flashcards and try again.";
+            }
+
+            // Display Results
+            document.getElementById('examForm').classList.add('hidden');
+            const resModal = document.getElementById('examResultsModal');
+            resModal.classList.remove('hidden');
+
+            document.getElementById('resScore').textContent = `${score} / ${totalQuestions}`;
+            document.getElementById('resPercent').textContent = `${percentage}%`;
+            document.getElementById('resGrade').textContent = letterGrade;
+            document.getElementById('resFeedbackText').textContent = feedback;
+            document.getElementById('resBreakdown').innerHTML = breakdownHtml.join('');
+
+            if (percentage >= 75) {
+                confetti({ particleCount: 150, spread: 80, origin: { y: 0.5 } });
+            }
+
+            const studentName = document.getElementById('studentName').value || 'Student';
+            speakText(`Exam finished! ${studentName}, your final score is ${score} out of 11, which is ${percentage} percent. ${feedback}`);
+        }
+
+        function retakeExam() {
+            document.getElementById('examResultsModal').classList.add('hidden');
+            document.getElementById('examForm').classList.remove('hidden');
+            renderExamQuestions();
+            startQuizTimer();
+            speakText("Starting exam retake. Good luck!");
+        }
+
+        /* ==========================================================================
+           INITIALIZATION ON LOAD
+           ========================================================================== */
+
+        window.onload = function() {
+            // Pre-warm local speech engine to remove cold-start delays
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+            renderLearnSection();
+            renderMatchGame();
+            renderVocabPractice();
+            renderExamQuestions();
+        };
+    </script>
+</body>
+</html>
